@@ -16,6 +16,10 @@ export const DECORATED_CLASS = 'shard-has-icon';
 const SEARCH_ICON_CLASS = 'shard-search-icon';
 const KEY_ATTR = 'data-shard-icon';
 const TITLE_SELECTOR = '.nav-folder-title[data-path], .nav-file-title[data-path]';
+/** NoteShelf (a separate plugin) shows each folder as a card keyed by `data-path`. */
+const NOTESHELF_CARD_SELECTOR = '.noteshelf-card[data-path]';
+const NOTESHELF_ICON_BOX = 'noteshelf-card-icon';
+const NOTESHELF_ICON_CLASS = 'shard-noteshelf-icon';
 
 export interface DecorationContext {
 	settings: ShardIconsSettings;
@@ -83,6 +87,31 @@ export function decorateSearchResult(row: HTMLElement, path: string, context: De
 		':scope > .tree-item-inner',
 		SEARCH_ICON_CLASS,
 	);
+}
+
+/**
+ * Draws a folder's icon inside a NoteShelf collection card's icon box. NoteShelf keeps its own
+ * folder glyph there; the stylesheet hides it only while this plugin's icon is drawn, so
+ * undecorating brings NoteShelf's icon back untouched.
+ */
+export function decorateNoteShelfCard(card: HTMLElement, context: DecorationContext): void {
+	const box = card.querySelector<HTMLElement>(`:scope > .${NOTESHELF_ICON_BOX}`);
+	if (!box) return;
+	const path = card.getAttribute('data-path');
+	reconcile(
+		box,
+		path ? planForFolder(path, context.icons, context.settings, context.light) : null,
+		':scope > .svg-icon',
+		NOTESHELF_ICON_CLASS,
+	);
+}
+
+/** Decorates every NoteShelf collection card in `root`, and `root` itself when it is one. */
+export function decorateNoteShelfTree(root: Element, context: DecorationContext): void {
+	if (root.matches(NOTESHELF_CARD_SELECTOR)) decorateNoteShelfCard(root as HTMLElement, context);
+	for (const card of Array.from(root.querySelectorAll<HTMLElement>(NOTESHELF_CARD_SELECTOR))) {
+		decorateNoteShelfCard(card, context);
+	}
 }
 
 /** Decorates every explorer row in `root`, and `root` itself when it is one. */

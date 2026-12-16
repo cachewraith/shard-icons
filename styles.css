@@ -59,6 +59,27 @@ body {
 	align-items: center;
 }
 
+/* --- NoteShelf collection cards ----------------------------------------------------------- */
+
+/* NoteShelf draws its folder glyph in a fixed, accent-tinted box; the icon takes that glyph's
+   place inside the box, in the flow, and the glyph comes back as soon as the icon is removed. */
+.shard-icon.shard-noteshelf-icon {
+	position: static;
+	margin: 0;
+	width: 18px;
+	height: 18px;
+}
+
+.noteshelf-card-icon.shard-has-icon:not(#shard-icons) > .svg-icon {
+	display: none;
+}
+
+.noteshelf-view.is-compact .shard-icon.shard-noteshelf-icon,
+.noteshelf-view.noteshelf-layout-list .shard-icon.shard-noteshelf-icon {
+	width: 16px;
+	height: 16px;
+}
+
 /* --- Picker ----------------------------------------------------------------------------- */
 
 .shard-picker .modal-content {

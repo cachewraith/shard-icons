@@ -89,6 +89,6 @@ scripts/
 tests/           vitest, no Obsidian required
 ```
 
-Everything except `explorer/FileExplorerIcons.ts`, `picker/`, `settings/SettingsTab.ts`,
+Everything except `explorer/PaneIcons.ts`, `picker/`, `settings/SettingsTab.ts`,
 `store/IconStore.ts` and `main.ts` is free of the Obsidian API, which is what lets the rules be
 tested directly.
