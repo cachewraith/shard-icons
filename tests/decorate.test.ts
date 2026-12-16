@@ -2,11 +2,24 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import type { DecorationContext } from '../src/explorer/decorate';
-import { decorateTitle, decorateTree, undecorateTree } from '../src/explorer/decorate';
+import {
+	decorateNoteShelfCard,
+	decorateNoteShelfTree,
+	decorateTitle,
+	decorateTree,
+	undecorateTree,
+} from '../src/explorer/decorate';
 import { DEFAULT_SETTINGS } from '../src/settings/types';
 import { installObsidianDom } from './support/obsidianDom';
 
 beforeAll(installObsidianDom);
+
+/** Obsidian's `setIcon` output: an `<svg class="svg-icon">` in the box. */
+function glyph(parent: Element): void {
+	const svg = parent.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.setAttribute('class', 'svg-icon');
+	parent.appendChild(svg);
+}
 
 function folderRow(path: string): HTMLElement {
 	document.body.innerHTML = '';
@@ -161,3 +174,52 @@ function folderRowIn(path: string): HTMLElement {
 	row.appendChild(content);
 	return row;
 }
+
+describe('decorateNoteShelfCard', () => {
+	function card(path: string | null): HTMLElement {
+		document.body.innerHTML = '';
+		const el = document.body.createDiv({ cls: 'noteshelf-card' });
+		if (path !== null) el.setAttribute('data-path', path);
+		glyph(el.createDiv({ cls: 'noteshelf-card-icon' }));
+		return el;
+	}
+
+	it('draws the chosen icon before NoteShelf’s glyph', () => {
+		const el = card('Projects/api');
+		decorateNoteShelfCard(el, context({ icons: { 'Projects/api': 'logo-rust' } }));
+		const host = el.querySelector('.noteshelf-card-icon > .shard-icon');
+		expect(host?.getAttribute('data-shard-icon')).toBe('icon:logo-rust');
+		expect(host?.nextElementSibling?.classList.contains('svg-icon')).toBe(true);
+	});
+
+	it('follows the automatic folder setting like the explorer does', () => {
+		const el = card('src');
+		decorateNoteShelfCard(el, context({ settings: { ...DEFAULT_SETTINGS, autoFolderIcons: false } }));
+		expect(el.querySelector('.shard-icon')).toBeNull();
+
+		decorateNoteShelfCard(el, context());
+		expect(el.querySelector('.shard-icon')).not.toBeNull();
+
+		decorateNoteShelfCard(el, context({ settings: { ...DEFAULT_SETTINGS, autoFolderIcons: false } }));
+		expect(el.querySelector('.shard-icon')).toBeNull();
+		expect(el.querySelector('.noteshelf-card-icon')?.classList.contains('shard-has-icon')).toBe(false);
+	});
+
+	it('does nothing for a card without a path or an icon box', () => {
+		const el = card(null);
+		decorateNoteShelfCard(el, context({ icons: { src: 'logo-rust' } }));
+		expect(el.querySelector('.shard-icon')).toBeNull();
+
+		const bare = document.body.createDiv({ cls: 'noteshelf-card', attr: { 'data-path': 'src' } });
+		decorateNoteShelfCard(bare, context());
+		expect(bare.querySelector('.shard-icon')).toBeNull();
+	});
+
+	it('is reached through decorateNoteShelfTree but not through the explorer pass', () => {
+		const el = card('src');
+		decorateTree(document.body, context());
+		expect(el.querySelector('.shard-icon')).toBeNull();
+		decorateNoteShelfTree(document.body, context());
+		expect(el.querySelector('.shard-icon')).not.toBeNull();
+	});
+});

@@ -4,6 +4,16 @@ All notable changes to Shard Icons are listed here. Versions follow
 [semantic versioning](https://semver.org). Notes for releases before 1.0.0 are on the
 [releases page](https://github.com/cachewraith/shard-icons/releases).
 
+## 1.2.0 — 2026-12-16
+
+### Added
+
+- **Icons in NoteShelf.** If you also use the NoteShelf plugin, each collection card there now
+  shows the same folder icon as the file explorer: the one you chose, or, with _Automatic folder
+  icons_ on, the one matched from the folder's name. NoteShelf's own folder icon comes back for
+  folders without one and when Shard Icons is turned off. Nothing changes if NoteShelf is not
+  installed.
+
 ## 1.1.0 — 2026-11-05
 
 ### Added

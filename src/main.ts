@@ -5,7 +5,7 @@
 import type { Menu, TAbstractFile } from 'obsidian';
 import { Plugin, TFile, TFolder } from 'obsidian';
 import type { DecorationContext } from './explorer/decorate';
-import { FileExplorerIcons } from './explorer/FileExplorerIcons';
+import { NOTESHELF_PANE, PaneIcons } from './explorer/PaneIcons';
 import { SearchResultIcons } from './explorer/SearchResultIcons';
 import { clearIconCache } from './icons/render';
 import type { IconCatalog } from './picker/catalogs';
@@ -18,14 +18,16 @@ const SIZE_VARIABLE = '--shard-icon-size';
 
 export default class ShardIconsPlugin extends Plugin {
 	private store!: IconStore;
-	private explorer!: FileExplorerIcons;
+	private explorer!: PaneIcons;
+	private noteShelf!: PaneIcons;
 	private search!: SearchResultIcons;
 
 	override async onload(): Promise<void> {
 		this.store = new IconStore(this);
 		await this.store.load();
 
-		this.explorer = new FileExplorerIcons(this.app, () => this.decorationContext());
+		this.explorer = new PaneIcons(this.app, () => this.decorationContext());
+		this.noteShelf = new PaneIcons(this.app, () => this.decorationContext(), NOTESHELF_PANE);
 		this.search = new SearchResultIcons(this.app, () => this.decorationContext());
 		this.register(
 			this.store.onChange(() => {
@@ -78,6 +80,7 @@ export default class ShardIconsPlugin extends Plugin {
 
 	override onunload(): void {
 		this.explorer.stop();
+		this.noteShelf.stop();
 		this.search.stop();
 		clearIconCache();
 		document.body.style.removeProperty(SIZE_VARIABLE);
@@ -85,6 +88,7 @@ export default class ShardIconsPlugin extends Plugin {
 
 	private refreshViews(): void {
 		this.explorer.refresh();
+		this.noteShelf.refresh();
 		this.search.refresh();
 	}
 
